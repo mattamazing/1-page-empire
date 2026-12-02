@@ -203,7 +203,7 @@ function flashBtn(b, msg) { const o = b.textContent; b.textContent = msg; setTim
 
 /* ---------- chat ---------- */
 function setBusy(v) { busy = v; el.send.hidden = v; el.stop.hidden = !v; el.input.disabled = false; }
-function showErr(msg) { el.errtext.textContent = msg; el.errbar.hidden = false; }
+function showErr(msg) { el.errtext.textContent = msg; $("retry").hidden = !(state.messages.length && state.messages[state.messages.length - 1].role === "user"); el.errbar.hidden = false; }
 function hideErr() { el.errbar.hidden = true; }
 function setStatus(t) { if (t) { el.status.textContent = t; el.status.hidden = false; } else el.status.hidden = true; }
 
@@ -215,7 +215,7 @@ async function run() {
   const idx = state.messages.length - 1;
   renderMessages(idx); toBottom();
   aborter = new AbortController();
-  let gotText = false, failed = "";
+  let gotText = false, gotDone = false, failed = "";
   try {
     const res = await fetch(API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messages: payloadMsgs, canvas: state.canvas }), signal: aborter.signal });
     if (!res.ok || !res.body) {
@@ -237,7 +237,7 @@ async function run() {
         if (ev.t === "d") { state.messages[idx].content += ev.text; gotText = true; changed = true; setStatus(""); }
         else if (ev.t === "search") setStatus("Searching the web…");
         else if (ev.t === "err") failed = ev.message || "Couldn't get an answer. Please try again.";
-        else if (ev.t === "done" && ev.stop === "max_tokens") { state.messages[idx].content += "\n\n_(The reply hit the length limit. Say “continue” to keep going.)_"; changed = true; }
+        else if (ev.t === "done" && (gotDone = true) && ev.stop === "max_tokens") { state.messages[idx].content += "\n\n_(The reply hit the length limit. Say “continue” to keep going.)_"; changed = true; }
       }
       if (changed) { const stick = nearBottom(); renderMessages(idx); if (stick) toBottom(); }
     }
@@ -245,8 +245,10 @@ async function run() {
     if (e && e.name === "AbortError") { /* user stopped */ }
     else failed = (e && e.shown && e.message) || "Couldn't reach the planner. Check your connection and try again.";
   }
+  const wasStopped = aborter && aborter.signal.aborted;
   aborter = null;
   setStatus("");
+  if (!failed && !gotDone && !wasStopped && gotText) failed = "The connection dropped before the reply finished. Say “continue” to pick up where it stopped.";
   const content = state.messages[idx].content;
   if (!content.trim()) state.messages.pop();
   else applyLocks(parseAssistant(content).locks);
