@@ -46,6 +46,15 @@ function chicagoParts(d = new Date()) {
   const p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
   return { day: `${p.year}-${p.month}-${p.day}`, hour: `${p.year}-${p.month}-${p.day}T${p.hour}` };
 }
+function ipKey(ip) {
+  // IPv6 clients rotate addresses inside their /64, so rate-limit on the /64 prefix.
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [head, tail = ""] = ip.split("::");
+  const h = head ? head.split(":") : [];
+  const t = tail ? tail.split(":") : [];
+  const groups = ip.includes("::") ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t] : h;
+  return groups.slice(0, 4).map((g) => g.toLowerCase().padStart(4, "0")).join(":");
+}
 async function hashIp(ip) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("lpp:" + ip));
   return Array.from(new Uint8Array(buf)).slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -109,8 +118,8 @@ export default async (req, context) => {
   if (messages.reduce((n, m) => n + m.content.length, 0) > MAX_TOTAL_CHARS) return jsonErr(413, "This conversation is too long. Please start over.");
 
   const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-  const id = await hashIp(ip);
-  dbgCounts.push("ctx=" + String((context && context.ip) || "-").slice(0, 9) + " nf=" + String(req.headers.get("x-nf-client-connection-ip") || "-").slice(0, 9) + " xff=" + String(req.headers.get("x-forwarded-for") || "-").slice(0, 9));
+  const id = await hashIp(ipKey(ip));
+  dbgCounts.push("ctx=" + String((context && context.ip) || "-").slice(0, 24) + " nf=" + String(req.headers.get("x-nf-client-connection-ip") || "-").slice(0, 9) + " xff=" + String(req.headers.get("x-forwarded-for") || "-").slice(0, 9));
   const t = chicagoParts();
   if (!(await bump(`g:${t.day}`, GLOBAL_DAILY))) return jsonErr(429, "The planner has hit its daily limit. Please try again tomorrow.");
   if (!(await bump(`h:${id}:${t.hour}`, IP_HOURLY))) return jsonErr(429, "You've sent a lot of messages this hour. Please try again a bit later.");
