@@ -104,6 +104,7 @@ async function callAnthropic(model, payload, apiKey, signal, withTools) {
 }
 
 export default async (req, context) => {
+  dbgCounts = []; lastRlError = "";
   if (req.method !== "POST") return jsonErr(405, "POST only.");
   const origin = req.headers.get("origin");
   if (origin && !ALLOWED_ORIGINS.test(origin)) return jsonErr(403, "Not allowed.");
@@ -119,7 +120,7 @@ export default async (req, context) => {
 
   const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   const id = await hashIp(ipKey(ip));
-  dbgCounts.push("ctx=" + String((context && context.ip) || "-").slice(0, 24) + " nf=" + String(req.headers.get("x-nf-client-connection-ip") || "-").slice(0, 9) + " xff=" + String(req.headers.get("x-forwarded-for") || "-").slice(0, 9));
+  dbgCounts.push("ctx=" + String((context && context.ip) || "-").slice(0, 30) + " nf=" + String(req.headers.get("x-nf-client-connection-ip") || "-").slice(0, 9) );
   const t = chicagoParts();
   if (!(await bump(`g:${t.day}`, GLOBAL_DAILY))) return jsonErr(429, "The planner has hit its daily limit. Please try again tomorrow.");
   if (!(await bump(`h:${id}:${t.hour}`, IP_HOURLY))) return jsonErr(429, "You've sent a lot of messages this hour. Please try again a bit later.");
