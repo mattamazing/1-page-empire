@@ -10,7 +10,7 @@ const num = (k, d) => { const n = Number(process.env[k]); return Number.isFinite
 
 // Provider: "anthropic" (default) or "gemini". Flip with the LPP_PROVIDER env var.
 const PROVIDER = env("LPP_PROVIDER", "anthropic").toLowerCase() === "gemini" ? "gemini" : "anthropic";
-const MODELS = [env("LPP_MODEL", "claude-sonnet-5-5"), "claude-sonnet-4-6"];
+const MODELS = [env("LPP_MODEL", "claude-haiku-5-5"), env("LPP_FALLBACK_MODEL", "claude-haiku-4-5")];
 // Primary Flash model, then cheaper/other fallbacks tried in order if it is overloaded (503) or over quota (429).
 const GEMINI_MODELS = [env("LPP_GEMINI_MODEL", "gemini-3.8-flash"), ...env("LPP_GEMINI_FALLBACK", "gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",").map((x) => x.trim()).filter(Boolean)];
 const GEMINI_THINKING = env("LPP_GEMINI_THINKING", "low"); // minimal | low | medium | high
