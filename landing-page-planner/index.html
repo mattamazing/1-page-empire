@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Landing page planner — by Matt Clark</title>
+<meta name="description" content="Plan or audit an e-commerce landing page, one section at a time. By Matt Clark.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Landing page planner, home"><span class="brand-t">Landing page planner</span><span class="dot">.</span></a>
+    <div class="top-actions">
+      <button class="btn-quiet sm only-narrow" id="canvasToggle" type="button">Page canvas <span class="count" id="canvasCount">0</span></button>
+      <button class="btn-quiet sm" id="startOver" type="button">Start over</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <section class="chat" aria-label="Chat">
+      <div class="scroller" id="scroller">
+        <div class="col" id="col">
+          <div class="start" id="start">
+            <p class="kicker">By Matt Clark</p>
+            <h1 class="h1">Plan a landing page that converts</h1>
+            <p class="lead">Start with the hook and angle, then build the page one section at a time with proven structure, core copy and the levers that move conversion and order value.</p>
+            <div class="starters">
+              <button class="btn" type="button" data-start="Plan a new e-commerce page">Plan a new e-commerce page</button>
+              <button class="btn btn-quiet" type="button" data-start="Audit an existing e-commerce page">Audit an existing e-commerce page</button>
+            </div>
+            <p class="fine">Confirmed sections lock into the page canvas, which you can copy or download as Markdown. Your conversation is saved in this browser only. Answers come from AI, so check every claim before you publish.</p>
+          </div>
+          <div id="msgs" class="msgs" aria-live="polite"></div>
+          <div id="status" class="status" hidden></div>
+          <div id="errbar" class="errbar" hidden><span id="errtext"></span> <button class="link-btn" id="retry" type="button">Try again</button></div>
+        </div>
+      </div>
+      <div class="composer-wrap">
+        <form class="composer" id="composer" autocomplete="off">
+          <textarea id="input" rows="1" placeholder="Type your answer" aria-label="Your message" maxlength="30000"></textarea>
+          <button class="btn send" id="send" type="submit">Send</button>
+          <button class="btn btn-quiet send" id="stop" type="button" hidden>Stop</button>
+        </form>
+        <p class="foot">by <a href="https://mattc.com" target="_blank" rel="noopener">Matt Clark</a></p>
+      </div>
+    </section>
+
+    <aside class="canvas" id="canvas" aria-label="Page canvas">
+      <div class="canvas-head">
+        <h2 class="h3">Page canvas</h2>
+        <button class="btn-quiet sm only-narrow" id="canvasClose" type="button">Close</button>
+      </div>
+      <div class="canvas-tools">
+        <button class="btn-quiet sm" id="copyAll" type="button">Copy as Markdown</button>
+        <button class="btn-quiet sm" id="dlAll" type="button">Download .md</button>
+      </div>
+      <div class="canvas-body" id="canvasBody"></div>
+    </aside>
+  </div>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>
