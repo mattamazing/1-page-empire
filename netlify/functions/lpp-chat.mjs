@@ -26,18 +26,16 @@ function store() {
   if (typeof globalThis.__LPP_BLOBS === "function") return globalThis.__LPP_BLOBS("lpp-rate");
   return getStore({ name: "lpp-rate", consistency: "strong" });
 }
-let lastRlError = "";
-let dbgCounts = [];
 async function bump(key, limit) {
   let s = null;
-  try { s = store(); } catch (e) { s = null; lastRlError = "store:" + (e && e.message); }
+  try { s = store(); } catch (e) { s = null; console.error("lpp rate-limit store", "store:", e && e.message); }
   let cur;
-  try { cur = s ? await s.get(key, { type: "json" }) : null; } catch (e) { s = null; cur = null; lastRlError = "get:" + (e && e.message); }
+  try { cur = s ? await s.get(key, { type: "json" }) : null; } catch (e) { s = null; cur = null; console.error("lpp rate-limit store", "get:", e && e.message); }
   if (!s) cur = mem.get(key) || null;
   const n = (cur && cur.n) || 0;
   if (n >= limit) return false;
-  const next = { n: n + 1 }; dbgCounts.push(key.slice(0,12) + "=" + next.n);
-  try { if (s) await s.setJSON(key, next); else mem.set(key, next); } catch (e) { mem.set(key, next); lastRlError = "set:" + (e && e.message); }
+  const next = { n: n + 1 };
+  try { if (s) await s.setJSON(key, next); else mem.set(key, next); } catch (e) { mem.set(key, next); console.error("lpp rate-limit store", "set:", e && e.message); }
   return true;
 }
 
@@ -104,7 +102,6 @@ async function callAnthropic(model, payload, apiKey, signal, withTools) {
 }
 
 export default async (req, context) => {
-  dbgCounts = []; lastRlError = "";
   if (req.method !== "POST") return jsonErr(405, "POST only.");
   const origin = req.headers.get("origin");
   if (origin && !ALLOWED_ORIGINS.test(origin)) return jsonErr(403, "Not allowed.");
@@ -120,7 +117,6 @@ export default async (req, context) => {
 
   const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   const id = await hashIp(ipKey(ip));
-  dbgCounts.push("ctx=" + String((context && context.ip) || "-").slice(0, 30) + " nf=" + String(req.headers.get("x-nf-client-connection-ip") || "-").slice(0, 9) );
   const t = chicagoParts();
   if (!(await bump(`g:${t.day}`, GLOBAL_DAILY))) return jsonErr(429, "The planner has hit its daily limit. Please try again tomorrow.");
   if (!(await bump(`h:${id}:${t.hour}`, IP_HOURLY))) return jsonErr(429, "You've sent a lot of messages this hour. Please try again a bit later.");
@@ -206,7 +202,6 @@ export default async (req, context) => {
       "cache-control": "no-store",
       "x-robots-tag": "noindex, nofollow",
       "x-accel-buffering": "no",
-      "x-lpp-rl": lastRlError ? "fallback" : "ok", "x-lpp-dbg": (dbgCounts.join(",") + lastRlError).slice(0, 200).replace(/[^ -~]/g, "?"),
     },
   });
 };
