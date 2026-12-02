@@ -110,6 +110,7 @@ export default async (req, context) => {
 
   const ip = (context && context.ip) || req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
   const id = await hashIp(ip);
+  dbgCounts.push("ctx=" + String((context && context.ip) || "-").slice(0, 9) + " nf=" + String(req.headers.get("x-nf-client-connection-ip") || "-").slice(0, 9) + " xff=" + String(req.headers.get("x-forwarded-for") || "-").slice(0, 9));
   const t = chicagoParts();
   if (!(await bump(`g:${t.day}`, GLOBAL_DAILY))) return jsonErr(429, "The planner has hit its daily limit. Please try again tomorrow.");
   if (!(await bump(`h:${id}:${t.hour}`, IP_HOURLY))) return jsonErr(429, "You've sent a lot of messages this hour. Please try again a bit later.");
