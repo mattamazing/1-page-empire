@@ -221,7 +221,7 @@ img{max-width:100%;}
       <a class="g-files" href="https://drive.google.com/drive/folders/1mST588E2tgP74mkrCM1dybU3DDvA6dTm" target="_blank" rel="noopener noreferrer" title="Logos, favicons and photos in Google Drive. Access is granted person by person.">Get brand files</a>
     </div>
   </header>
-  <p class="g-stamp">Last updated <time datetime="2026-11-30T15:52-06:00">Nov 30, 2026, 3:52 PM CT</time></p>
+  <p class="g-stamp">Last updated <time datetime="2026-12-02T05:43-06:00">Dec 2, 2026, 5:43 AM CT</time></p>
 
   <section class="g-hero">
     <h1 class="amz-h1">Big headlines. Quiet everything else.</h1>
@@ -515,7 +515,8 @@ img{max-width:100%;}
             </blockquote>
 
             <div class="amz-price">
-              <p class="amz-kicker">Workshop ticket</p>
+              <span class="amz-badge">Save $50</span>
+              <p class="amz-kicker" style="margin-top:12px">Workshop ticket</p>
               <p class="amz-price-amount">$100<span>regular price $150</span></p>
               <p>Includes the live workshop, the recording within 24 hours, and five bonuses.</p>
               <a class="amz-btn" href="#components">Register now</a>
@@ -562,6 +563,7 @@ img{max-width:100%;}
           <li>Use one primary button style per page and repeat it at every CTA.</li>
           <li>Make page buttons full width on mobile and at least 56px tall, with 19px bold white labels on Persimmon.</li>
           <li>Use the compact header button in navigation bars: the same Persimmon with a 19px bold white label, 40px tall, 14px side padding, and a short label like “Join now.” The button at the top of this page is the example. Use <code>.amz-btn-nav</code>.</li>
+          <li>Use one badge style for every sale badge and small tag (“Save 68%,” “Most popular,” “Brand new,” “Limited-time deal”): Persimmon tint background, 14px bold Persimmon text, 2px corners, sentence case. On a Persimmon background, use a white badge with the same text color. Badges are labels, never links; “Read now” or “Watch” are actions, so they’re text links or buttons. Use <code>.amz-badge</code>.</li>
           <li>Let testimonials stand alone with space around them.</li>
           <li>Use Persimmon as a big, bold field: thumbnails, title cards, banners, with white or black headlines.</li>
           <li>Use the Linen band at most two or three times on a long page.</li>
@@ -573,6 +575,7 @@ img{max-width:100%;}
         <ul>
           <li>Use Charcoal or black as the main background, or put small white text on Persimmon.</li>
           <li>Use drop shadows, gradients, or rounded cards.</li>
+          <li>Use black, Charcoal, Stone or solid Persimmon pills for badges, or put small white text on any of them.</li>
           <li>Color headlines or individual words orange. The two exceptions are the accent period and Persimmon words on a Charcoal thumbnail.</li>
           <li>Use gray body text. Gray is only for supporting text.</li>
           <li>Center long paragraphs. Only short headlines and CTAs may be centered.</li>
@@ -594,7 +597,7 @@ img{max-width:100%;}
         <div class="g-status" id="status-brief" role="status" aria-live="polite"></div>
       </div>
     </div>
-    <pre class="g-pre" id="brief" tabindex="0" style="white-space:pre-wrap">AMAZING.COM BRAND BRIEF (updated Nov 30, 2026, 3:52 PM CT). Follow exactly. If a rule conflicts with a request, follow the rule and say so.
+    <pre class="g-pre" id="brief" tabindex="0" style="white-space:pre-wrap">AMAZING.COM BRAND BRIEF (updated Dec 2, 2026, 5:43 AM CT). Follow exactly. If a rule conflicts with a request, follow the rule and say so.
 
 COLORS (use only these)
 - Persimmon #E0582B (RGB 224, 88, 43): the one brand color. Logo, buttons, thumbnails, big color fields.
@@ -652,6 +655,13 @@ BUTTONS
 - Full width on mobile. Hover: #C94B22.
 - One primary button style per page, repeated at every call to action. Secondary: black outline on white.
 - Header and nav buttons are compact: the same Persimmon #E0582B background, white 19px bold label, 40px tall, 14px side padding, short sentence-case label (e.g. &quot;Join now&quot;). Hover #C94B22. Never use the full-size page button in a nav bar, and never shrink the white label below 19px bold.
+
+BADGES AND TAGS (&quot;Save 68%&quot;, &quot;Most popular&quot;, &quot;Brand new&quot;, &quot;Limited-time deal&quot;)
+- One style everywhere: Persimmon tint #FCE6DC background, Persimmon text #A8401F, 14px bold, 4px 10px padding, 2px corners, sentence case (never all caps). Contrast 5.1:1.
+- On a Persimmon background: white badge, same #A8401F text.
+- Never black, Charcoal, Stone or solid Persimmon pills, and never small white text on a badge.
+- Badges are labels, not links. Actions like &quot;Read now&quot; or &quot;Watch&quot; are text links in #A8401F or buttons that follow the button rules.
+- One badge per card or offer.
 
 YOUTUBE THUMBNAILS
 - Default: Persimmon background, big white words, Matt&#x27;s photo with a white ring.
@@ -730,7 +740,7 @@ const ACCENTS = {
 const SPACE = [4, 8, 12, 16, 24, 32, 48, 64, 96, 128];
 
 function brandCSS(a) {
-  return `/* Amazing.com brand styles. Updated Nov 30, 2026, 3:52 PM CT */
+  return `/* Amazing.com brand styles. Updated Dec 2, 2026, 5:43 AM CT */
 :root {
   /* Color */
   --amz-black: #000000;
@@ -900,6 +910,21 @@ ${SPACE.map(s => `  --amz-space-${s}: ${s}px;`).join("\n")}
 
 /* Accent period: short headlines only */
 .amz-dot { color: var(--amz-persimmon); }
+
+/* Badge / tag: "Save 68%", "Most popular", "Brand new". Labels only, never clickable. */
+.amz-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--amz-persimmon-tint);
+  color: var(--amz-persimmon-text);
+  font: 700 0.875rem/1.2 var(--amz-font);
+  border-radius: 2px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+/* On a Persimmon background, the badge flips to white */
+.amz-badge-on-persimmon { background: var(--amz-white); }
 
 /* Callout (guarantees, key notes) */
 .amz-callout { background: var(--amz-persimmon-tint); padding: var(--amz-space-32) var(--amz-space-24); margin: var(--amz-space-48) 0; }
