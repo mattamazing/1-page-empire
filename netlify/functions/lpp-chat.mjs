@@ -26,16 +26,17 @@ function store() {
   if (typeof globalThis.__LPP_BLOBS === "function") return globalThis.__LPP_BLOBS("lpp-rate");
   return getStore({ name: "lpp-rate", consistency: "strong" });
 }
+let lastRlError = "";
 async function bump(key, limit) {
   let s = null;
-  try { s = store(); } catch { s = null; }
+  try { s = store(); } catch (e) { s = null; lastRlError = "store:" + (e && e.message); }
   let cur;
-  try { cur = s ? await s.get(key, { type: "json" }) : null; } catch { s = null; cur = null; }
+  try { cur = s ? await s.get(key, { type: "json" }) : null; } catch (e) { s = null; cur = null; lastRlError = "get:" + (e && e.message); }
   if (!s) cur = mem.get(key) || null;
   const n = (cur && cur.n) || 0;
   if (n >= limit) return false;
   const next = { n: n + 1 };
-  try { if (s) await s.setJSON(key, next); else mem.set(key, next); } catch { mem.set(key, next); }
+  try { if (s) await s.setJSON(key, next); else mem.set(key, next); } catch (e) { mem.set(key, next); lastRlError = "set:" + (e && e.message); }
   return true;
 }
 
@@ -193,6 +194,7 @@ export default async (req, context) => {
       "cache-control": "no-store",
       "x-robots-tag": "noindex, nofollow",
       "x-accel-buffering": "no",
+      "x-lpp-rl": lastRlError ? "fallback" : "ok", "x-lpp-dbg": lastRlError.slice(0, 160).replace(/[^ -~]/g, "?"),
     },
   });
 };
