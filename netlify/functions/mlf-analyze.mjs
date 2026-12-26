@@ -23,7 +23,7 @@ const GEMINI_MODELS = [
     .filter(Boolean),
 ];
 const GEMINI_THINKING = env("MLF_GEMINI_THINKING", env("LPP_GEMINI_THINKING", "low"));
-const MAX_TOKENS = num("MLF_MAX_TOKENS", 4000);
+const MAX_TOKENS = num("MLF_MAX_TOKENS", 6500);
 const IP_HOURLY = num("MLF_IP_HOURLY", 25);
 const IP_DAILY = num("MLF_IP_DAILY", 80);
 const GLOBAL_DAILY = num("MLF_GLOBAL_DAILY", 600);

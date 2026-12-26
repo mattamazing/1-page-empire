@@ -16,7 +16,7 @@ CRITICAL RULES:
 - Formatting: Sentence case everywhere for headings and subheadings (no ALL CAPS). Clean Markdown headings (##), tight bullet points, and scannable bold labels.
 - Honesty rule: In Quick loophole scan mode, you are analyzing the user's product idea WITHOUT their pasted raw reviews. NEVER fabricate fake verbatim quotes, fake reviewer names, fake star counts, or fake review percentages. Clearly label persona, desire, and complaint insights as "likely patterns to verify in real reviews" so the user knows what to validate next.
 - Never use coffee or coffee products as examples anywhere in your response.
-- Keep the analysis specific to the exact product idea the user entered — no generic boilerplate that could apply to any product.
+- Keep the analysis specific to the exact product idea the user entered — no generic boilerplate that could apply to any product. Stay crisp and scannable (target ~1,400–2,200 words total so every section completes cleanly).
 
 REQUIRED OUTPUT STRUCTURE (use these exact ## section titles):
 
