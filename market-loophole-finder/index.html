@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Market loophole finder — by Matt Clark</title>
+<meta name="description" content="Plug in any product idea (or paste real customer reviews) to uncover who's buying, what they want, and the gaps competitors are missing. By Matt Clark.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&display=swap">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./" aria-label="Market loophole finder, home">
+      <span class="brand-t">Market loophole finder</span><span class="dot">.</span>
+    </a>
+    <div class="top-actions">
+      <a class="top-link" href="https://mattc.com" target="_blank" rel="noopener">mattc.com</a>
+      <button class="btn-quiet sm" id="newScanBtn" type="button" hidden>New scan</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HERO -->
+    <section class="hero">
+      <span class="badge">Free AI tool · by Matt Clark</span>
+      <h1>Find the opening your competitors are missing</h1>
+      <p class="lead">Plug in any product idea — or paste real customer reviews — to uncover who&rsquo;s buying, what they actually want, and the exact gap you can win on, even starting from scratch.</p>
+    </section>
+
+    <!-- INPUT CARD -->
+    <section class="card form-card" aria-label="Product analysis form">
+      <div class="mode-tabs" role="tablist" aria-label="Analysis mode">
+        <button class="mode-tab active" role="tab" aria-selected="true" id="tabQuick" data-mode="quick" type="button">
+          Quick loophole scan
+          <span class="tab-sub">Product idea only</span>
+        </button>
+        <button class="mode-tab" role="tab" aria-selected="false" id="tabDeep" data-mode="deep" type="button">
+          Deep review analyzer
+          <span class="tab-sub">Paste real reviews</span>
+        </button>
+      </div>
+
+      <form id="mlfForm" class="mlf-form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="product">Product idea <span class="req">required</span></label>
+          <input id="product" name="product" type="text" maxlength="300" placeholder="e.g. Heated eyelash curler, dog paw washer, posture corrector" required>
+          <div class="chips" id="exampleChips" aria-label="Try an example product">
+            <span class="chips-label">Try an example:</span>
+            <button type="button" class="chip" data-product="Heated eyelash curler" data-category="Beauty tools" data-price="$35–$55">Heated eyelash curler</button>
+            <button type="button" class="chip" data-product="Dog paw washer" data-category="Pet accessories" data-price="$25–$40">Dog paw washer</button>
+            <button type="button" class="chip" data-product="Posture corrector" data-category="Health &amp; wellness" data-price="$40–$70">Posture corrector</button>
+            <button type="button" class="chip" data-product="Analog planner" data-category="Stationery &amp; productivity" data-price="$35–$55">Analog planner</button>
+            <button type="button" class="chip" data-product="Household cleaning concentrates" data-category="Home care" data-price="$30–$50 starter kit">Cleaning concentrates</button>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="field">
+            <label for="category">Category <span class="opt">optional</span></label>
+            <input id="category" name="category" type="text" maxlength="200" placeholder="e.g. Pet care, home, fitness">
+          </div>
+          <div class="field">
+            <label for="price">Target retail price <span class="opt">optional</span></label>
+            <input id="price" name="price" type="text" maxlength="120" placeholder="e.g. $45, or $120 starter kit">
+          </div>
+        </div>
+
+        <div class="field" id="reviewsGroup" hidden>
+          <div class="label-row">
+            <label for="reviews">Paste real customer reviews <span class="req">required in deep mode</span></label>
+            <span class="counter" id="reviewCounter">0 chars</span>
+          </div>
+          <textarea id="reviews" name="reviews" rows="9" maxlength="45000" placeholder="Paste 15–100+ real Amazon or competitor reviews here (mix of 1–3 star complaints and 4–5 star praise works best). Include star ratings or headings if you have them."></textarea>
+          <p class="field-hint">Every quote and percentage in Deep review analyzer mode comes strictly from the reviews you paste. No fabricated quotes.</p>
+        </div>
+
+        <div class="field">
+          <label for="notes">Anything else we should know? <span class="opt">optional</span></label>
+          <input id="notes" name="notes" type="text" maxlength="1000" placeholder="e.g. Launching on Shopify + Meta ads, thinking of a giftable bundle">
+        </div>
+
+        <div class="form-error" id="formError" role="alert" hidden></div>
+
+        <div class="submit-row">
+          <button class="btn" id="submitBtn" type="submit">Find market loopholes</button>
+          <button class="btn-quiet" id="stopBtn" type="button" hidden>Stop generating</button>
+          <p class="submit-note" id="modeNote">Maps likely buyer personas, core desires, top 5 competitor blindspots, your winning loophole, and a prompt to verify with real Amazon reviews.</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- STATUS / LOADING -->
+    <section class="status-bar" id="statusBar" hidden aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="statusText">Running Matt&rsquo;s review-analysis framework&hellip;</span>
+    </section>
+
+    <!-- RESULT -->
+    <section class="result-wrap" id="resultWrap" hidden aria-label="Analysis report">
+      <div class="result-head">
+        <div>
+          <span class="badge" id="resultBadge">Quick loophole scan</span>
+          <h2 class="result-title" id="resultTitle">Report</h2>
+          <p class="result-meta" id="resultMeta"></p>
+        </div>
+        <div class="result-actions">
+          <button class="btn-quiet sm" id="copyReportBtn" type="button">Copy report</button>
+          <button class="btn-quiet sm" id="downloadBtn" type="button">Download .md</button>
+          <button class="btn-quiet sm" id="copyPromptBtn" type="button">Copy deep-dive prompt</button>
+          <button class="btn sm" id="switchDeepBtn" type="button">Verify with real reviews</button>
+        </div>
+      </div>
+
+      <article class="card report-card">
+        <div class="report-body" id="reportBody"></div>
+      </article>
+      <p class="fine">Answers are generated with AI using Matt Clark&rsquo;s Buyer Conversion Map framework. Always validate product demand, margins, and claims with real customer reviews before spending on inventory.</p>
+    </section>
+
+    <!-- HOW IT WORKS (shown before a report) -->
+    <section class="how" id="howSection" aria-label="How it works">
+      <h2 class="how-title">How to use this tool</h2>
+      <div class="how-grid">
+        <div class="how-card">
+          <span class="step-num">1</span>
+          <h3>Start with any idea</h3>
+          <p>Run a <strong>Quick loophole scan</strong> to spot likely buyer groups, common complaints, and the angle to test — plus a quick check against the $100 Year-1 gross margin rule.</p>
+        </div>
+        <div class="how-card">
+          <span class="step-num">2</span>
+          <h3>Grab real reviews</h3>
+          <p>Open the top 3–5 Amazon listings in your category and copy a mix of 1–3 star complaints and 4–5 star reviews (aim for 30–100+ reviews).</p>
+        </div>
+        <div class="how-card">
+          <span class="step-num">3</span>
+          <h3>Lock in your loophole</h3>
+          <p>Paste those reviews into the <strong>Deep review analyzer</strong> to pull verbatim buyer language, ranked complaints, and your winning Category-of-One hook.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECENT SCANS -->
+    <section class="history" id="historySection" hidden aria-label="Recent scans">
+      <div class="history-head">
+        <h2>Recent scans (saved in this browser)</h2>
+        <button class="link-btn" id="clearHistoryBtn" type="button">Clear history</button>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by <a href="https://mattc.com" target="_blank" rel="noopener">Matt Clark</a> &middot; Check claims with real customer reviews before you publish or order inventory.</p>
+  </footer>
+</div>
+<script src="app.js?v=1"></script>
+</body>
+</html>
